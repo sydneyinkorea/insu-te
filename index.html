@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>내 보험 점검표 | 6문항 무료 진단</title>
+
+<meta name="description" content="6개 문항에 답하면 실손·중대질병·점검주기·보험료까지 항목별로 진단해드립니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="내 보험, 지금 몇 점일까요?">
+<meta property="og:description" content="6문항 1분 진단 — 항목별 점검표로 확인하세요.">
+<meta name="theme-color" content="#0E1B2C">
+
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ink:#0E1B2C;
+  --ink-soft:#3A4A5F;
+  --paper:#EDEFF3;
+  --card:#FFFFFF;
+  --line:#DCE0E8;
+  --signal:#0C7A66;
+  --signal-soft:#E4F2EE;
+  --caution:#C2841E;
+  --alert:#C4442C;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.55;
+  letter-spacing:-0.01em;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+/* ---------- header ---------- */
+.masthead{
+  background:var(--ink);
+  color:#fff;
+  padding:22px 20px 20px;
+  position:relative;
+}
+.masthead::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg,var(--signal) 0 33.3%,#1E9E86 33.3% 66.6%,#4FC0AA 66.6% 100%);
+}
+.wrap{max-width:520px;margin:0 auto;width:100%}
+.eyebrow{
+  font-family:var(--mono);font-size:10px;letter-spacing:0.18em;
+  text-transform:uppercase;color:#7FD3C1;margin-bottom:8px;
+}
+.masthead h1{font-size:21px;font-weight:800;letter-spacing:-0.03em}
+.agent{
+  margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.16);
+  font-size:12px;color:#A8B6C8;display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+}
+.agent b{color:#fff;font-weight:600}
+.agent a{color:#A8B6C8;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.25)}
+
+/* ---------- progress ticks ---------- */
+.ticks{
+  display:flex;gap:4px;padding:16px 20px 0;max-width:520px;margin:0 auto;width:100%;
+}
+.tick{flex:1;text-align:center}
+.tick .bar{height:4px;border-radius:2px;background:var(--line);transition:background .35s ease}
+.tick.done .bar{background:var(--signal)}
+.tick.now .bar{background:var(--ink)}
+.tick .num{
+  font-family:var(--mono);font-size:9px;color:#9AA5B4;margin-top:5px;display:block;
+  transition:color .3s ease;
+}
+.tick.now .num{color:var(--ink);font-weight:600}
+.tick.done .num{color:var(--signal)}
+
+/* ---------- main ---------- */
+main{flex:1;padding:14px 20px 32px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:26px 22px;
+}
+.q-meta{
+  font-family:var(--mono);font-size:11px;color:var(--signal);
+  letter-spacing:.08em;margin-bottom:10px;
+}
+.q-text{font-size:19px;font-weight:700;letter-spacing:-0.03em;line-height:1.4;margin-bottom:20px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{
+  width:100%;text-align:left;font-family:var(--sans);font-size:15px;font-weight:500;
+  color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;
+  padding:15px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;
+  transition:border-color .18s ease,background .18s ease,transform .12s ease;
+}
+.opt .dot{
+  width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);flex:0 0 16px;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.opt:hover{border-color:var(--signal);background:var(--signal-soft)}
+.opt:hover .dot{border-color:var(--signal)}
+.opt:active{transform:scale(.985)}
+.opt:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
+.opt.picked{border-color:var(--signal);background:var(--signal-soft)}
+.opt.picked .dot{border-color:var(--signal);box-shadow:inset 0 0 0 4px var(--signal)}
+
+.nav-row{margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+.back{
+  background:none;border:none;font-family:var(--sans);font-size:13px;color:var(--ink-soft);
+  cursor:pointer;padding:6px 2px;
+}
+.back:hover{color:var(--ink);text-decoration:underline}
+.back[hidden]{display:none}
+
+/* ---------- result ---------- */
+.score-block{text-align:center;padding:6px 0 22px;border-bottom:1px solid var(--line)}
+.score-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink-soft)}
+.score-num{
+  font-family:var(--mono);font-weight:600;font-size:64px;line-height:1.05;
+  letter-spacing:-0.04em;margin:6px 0 2px;font-variant-numeric:tabular-nums;
+}
+.score-num small{font-size:20px;font-weight:400;margin-left:2px}
+.grade{
+  display:inline-block;font-size:13px;font-weight:700;padding:5px 14px;border-radius:99px;
+  border:1.5px solid currentColor;margin-top:8px;
+}
+.score-note{font-size:13px;color:var(--ink-soft);margin-top:14px;line-height:1.6}
+
+.chart-title{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-soft);
+  margin:22px 0 10px;
+}
+.row{
+  display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);
+  opacity:0;transform:translateY(6px);animation:rise .4s ease forwards;
+}
+.row:last-of-type{border-bottom:none}
+.row .status{
+  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.04em;
+  padding:3px 7px;border-radius:4px;flex:0 0 auto;margin-top:2px;white-space:nowrap;
+}
+.st-good{background:var(--signal-soft);color:var(--signal)}
+.st-warn{background:#FBF1DC;color:var(--caution)}
+.st-bad{background:#FAE6E2;color:var(--alert)}
+.row .body{flex:1;min-width:0}
+.row .name{font-size:14px;font-weight:700;letter-spacing:-.02em}
+.row .cmt{font-size:13px;color:var(--ink-soft);margin-top:3px;line-height:1.55}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ---------- form ---------- */
+.form-box{margin-top:24px;background:#F6F8FA;border:1px solid var(--line);border-radius:12px;padding:18px 16px}
+.form-box h2{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.form-box p.sub{font-size:13px;color:var(--ink-soft);margin-top:5px;line-height:1.55}
+.field{margin-top:11px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:5px}
+.field input{
+  width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);background:#fff;
+  border:1.5px solid var(--line);border-radius:9px;padding:13px 14px;
+}
+.field input:focus{outline:none;border-color:var(--signal)}
+.field input::placeholder{color:#A6AFBC}
+
+.consent{display:flex;gap:9px;align-items:flex-start;margin-top:14px;font-size:13px;line-height:1.5}
+.consent input{width:18px;height:18px;flex:0 0 18px;margin-top:1px;accent-color:var(--signal)}
+.consent .req{color:var(--alert);font-weight:600}
+.consent button{
+  background:none;border:none;font-family:var(--sans);font-size:12px;color:var(--ink-soft);
+  text-decoration:underline;cursor:pointer;padding:0;margin-left:4px;
+}
+.terms{
+  display:none;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:8px;
+  padding:12px 13px;font-size:11.5px;color:var(--ink-soft);line-height:1.7;
+}
+.terms.open{display:block}
+.terms dt{font-weight:700;color:var(--ink);margin-top:7px}
+.terms dt:first-child{margin-top:0}
+
+.btn{
+  width:100%;font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:-.02em;
+  border:none;border-radius:10px;padding:15px;cursor:pointer;margin-top:11px;
+  transition:opacity .18s ease,transform .12s ease;
+}
+.btn:active{transform:scale(.99)}
+.btn:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:disabled{background:#C3CAD4;color:#fff;cursor:not-allowed}
+.btn-kakao{background:#FEE500;color:#1A1A1A}
+.btn-ghost{background:#fff;color:var(--ink-soft);border:1.5px solid var(--line);font-weight:600;font-size:14px}
+.msg{font-size:13px;margin-top:10px;text-align:center;line-height:1.55}
+.msg.ok{color:var(--signal);font-weight:600}
+.msg.err{color:var(--alert)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:20px;background:#E6E9EF}
+footer h3{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-soft);margin-bottom:8px}
+footer p{font-size:11px;color:#6D7A8B;line-height:1.75}
+
+.screen{display:none}
+.screen.on{display:block;animation:fade .32s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .row{opacity:1;transform:none}
+}
+@media (min-width:560px){
+  .masthead h1{font-size:24px}
+  .q-text{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Insurance Check-up</div>
+    <h1>내 보험, 지금 몇 점일까요?</h1>
+    <div class="agent">
+      <span>담당 <b id="agentName">홍길동 설계사</b></span>
+      <span aria-hidden="true">·</span>
+      <a id="agentTel" href="tel:01000000000">010-0000-0000</a>
+    </div>
+  </div>
+</header>
+
+<div class="ticks wrap" id="ticks" aria-hidden="true"></div>
+
+<main>
+  <div class="wrap">
+
+    <!-- ========== 질문 화면 ========== -->
+    <section class="screen on" id="scrQuiz">
+      <div class="card">
+        <div class="q-meta" id="qMeta">질문 01 / 06</div>
+        <h2 class="q-text" id="qText"></h2>
+        <div class="opts" id="qOpts"></div>
+        <div class="nav-row">
+          <button class="back" id="btnBack" hidden>← 이전 질문</button>
+          <span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 결과 화면 ========== -->
+    <section class="screen" id="scrResult">
+      <div class="card">
+        <div class="score-block">
+          <div class="score-label">TOTAL SCORE</div>
+          <div class="score-num"><span id="scoreNum">0</span><small>점</small></div>
+          <div class="grade" id="gradeChip">진단 중</div>
+          <p class="score-note" id="scoreNote"></p>
+        </div>
+
+        <div class="chart-title">항목별 점검표 — 6개 항목</div>
+        <div id="chart"></div>
+
+        <div class="form-box">
+          <h2>항목별 상세 진단 받아보기</h2>
+          <p class="sub">점수가 낮게 나온 항목이 왜 그런지, 지금 계약에서 무엇을 조정하면 되는지 담당 설계사가 정리해 알려드립니다.</p>
+
+          <div class="field">
+            <label for="inName">이름</label>
+            <input type="text" id="inName" placeholder="홍길동" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="inPhone">연락처</label>
+            <input type="tel" id="inPhone" placeholder="010-1234-5678" inputmode="numeric" autocomplete="tel" maxlength="13">
+          </div>
+
+          <div class="consent">
+            <input type="checkbox" id="inAgree">
+            <label for="inAgree" style="font-size:13px;font-weight:400;color:var(--ink);margin:0">
+              <span class="req">[필수]</span> 개인정보 수집·이용에 동의합니다.
+            </label>
+            <button type="button" id="btnTerms">내용보기</button>
+          </div>
+          <dl class="terms" id="terms">
+            <dt>수집 항목</dt><dd>이름, 연락처, 진단 응답 결과</dd>
+            <dt>수집 목적</dt><dd>보험 진단 결과 안내 및 상담 연락</dd>
+            <dt>보유 기간</dt><dd>상담 종료 후 6개월 이내 파기 (동의 철회 시 즉시 파기)</dd>
+            <dt>동의 거부 권리</dt><dd>동의를 거부하실 수 있으며, 이 경우 상담 연락은 제공되지 않습니다.</dd>
+          </dl>
+
+          <button class="btn btn-primary" id="btnSubmit" disabled>상세 결과 받기</button>
+          <button class="btn btn-kakao" id="btnKakao">카카오톡으로 바로 문의하기</button>
+          <div class="msg" id="formMsg"></div>
+        </div>
+
+        <button class="btn btn-ghost" id="btnRestart">처음부터 다시 진단하기</button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h3>보험 안내 고지사항</h3>
+    <p>
+      본 페이지는 보험 상품에 대한 이해를 돕기 위한 참고 자료이며, 보험 계약 체결에 대한 최종 결정은 고객 본인이 하셔야 합니다.
+      진단 점수는 입력하신 6개 문항만을 기준으로 산출된 참고 지표로, 실제 보장 분석 결과와 다를 수 있습니다.
+      보험 상품에 관한 자세한 사항은 보험약관 및 상품설명서를 반드시 확인하시기 바랍니다.
+      기존 보험계약을 해지하고 새로운 보험계약을 체결하는 경우 보험인수가 거절되거나 보험료가 인상될 수 있으며, 보장 내용이 달라질 수 있습니다.
+    </p>
+  </div>
+</footer>
+
+<script>
+/* ================================================================
+   설정 — 이 부분만 고치면 됩니다
+   ================================================================ */
+const CONFIG = {
+  agentName:  '홍길동 설계사',
+  agentPhone: '010-0000-0000',
+  // 카카오톡 채널 1:1 채팅 주소 (채널 개설 후 발급). 예: 'http://pf.kakao.com/_abcdEF/chat'
+  kakaoChatUrl: '',
+  // 폼 데이터를 받을 주소 (Google Apps Script 웹앱 URL 등). 비워두면 카톡 문의로 안내됩니다.
+  formEndpoint: ''
+};
+
+/* ================================================================
+   문항 — value가 클수록 보장이 잘 갖춰진 상태
+   ================================================================ */
+const QUESTIONS = [
+  { key:'silson', name:'실손의료보험',
+    text:'현재 실손보험(실손의료보험)에 가입하고 계신가요?',
+    opts:[
+      {label:'예, 가입되어 있어요', v:24},
+      {label:'아니오, 없어요',      v:0},
+      {label:'잘 모르겠어요',        v:10}
+    ]},
+  { key:'critical', name:'암·중대질병 보장',
+    text:'암보험 또는 중대질병 보험이 있나요?',
+    opts:[
+      {label:'예',        v:24},
+      {label:'아니오',    v:0},
+      {label:'모르겠어요', v:10}
+    ]},
+  { key:'review', name:'점검 주기',
+    text:'보험을 마지막으로 점검한 시기는 언제인가요?',
+    opts:[
+      {label:'1년 이내',     v:18},
+      {label:'1~3년 전',     v:12},
+      {label:'3년 이상',     v:5},
+      {label:'점검한 적 없음', v:0}
+    ]},
+  { key:'premium', name:'월 보험료 수준',
+    text:'현재 월 보험료는 어느 정도인가요?',
+    opts:[
+      {label:'10만원 미만',  v:9},
+      {label:'10~20만원',   v:16},
+      {label:'20~30만원',   v:12},
+      {label:'30만원 이상',  v:8}
+    ]},
+  { key:'family', name:'가족력 대비',
+    text:'가족 중 중대질병(암, 뇌졸중, 심장질환) 이력이 있나요?',
+    opts:[
+      {label:'예',     v:1},
+      {label:'아니오', v:8}
+    ]},
+  { key:'satisfy', name:'계약 만족도',
+    text:'현재 보험에 대한 만족도는 어떤가요?',
+    opts:[
+      {label:'매우 만족', v:10},
+      {label:'보통',     v:7},
+      {label:'불만족',   v:3},
+      {label:'잘 모르겠음', v:5}
+    ]}
+];
+
+/* 항목별 코멘트 — [양호, 주의, 미흡] 기준으로 분기 */
+const COMMENTS = {
+  silson: {
+    good:'실손은 의료비 보장의 기본 축입니다. 가입 세대(1~4세대)에 따라 자기부담금이 다르니 세대 확인은 한 번 해두세요.',
+    warn:'가입 여부가 확실하지 않다면 보험다모아나 내보험찾아줌에서 계약 현황부터 조회해보시는 게 먼저입니다.',
+    bad:'의료비 실비를 보장하는 계약이 없는 상태입니다. 보장 공백 중 우선순위가 가장 높은 항목입니다.'
+  },
+  critical: {
+    good:'중대질병 보장이 있는 상태입니다. 진단금 규모가 현재 치료비·소득 공백 수준에 맞는지가 다음 점검 포인트입니다.',
+    warn:'보장 유무가 불확실하면 진단금 특약이 실제로 살아있는지 증권에서 확인이 필요합니다.',
+    bad:'암·뇌·심장 관련 진단금 보장이 없습니다. 치료비보다 소득 중단 대비가 취약한 구조입니다.'
+  },
+  review: {
+    good:'최근에 점검하셨습니다. 이 주기를 유지하시면 충분합니다.',
+    warn:'점검한 지 시간이 지났습니다. 그 사이 상품 구조와 본인 상황이 모두 달라졌을 가능성이 큽니다.',
+    bad:'점검 이력이 오래되었거나 없습니다. 중복 납입이나 실효된 특약이 있을 확률이 높은 구간입니다.'
+  },
+  premium: {
+    good:'납입 규모가 일반적인 적정 구간에 있습니다.',
+    warn:'납입액이 다소 높은 편입니다. 보장 대비 보험료 효율을 항목별로 볼 필요가 있습니다.',
+    bad:'납입액 기준으로만 보면 보장이 부족하거나(과소) 부담이 큰(과다) 쪽입니다. 소득 대비 비중 확인이 필요합니다.'
+  },
+  family: {
+    good:'직접적인 가족력이 없다고 답하셨습니다. 표준 보장 기준으로 설계해도 무리가 없습니다.',
+    warn:'가족력이 있고 중대질병 보장도 준비되어 있습니다. 진단금 한도를 한 단계 높게 보는 것을 권합니다.',
+    bad:'가족력이 있는데 중대질병 보장이 확인되지 않습니다. 이 조합은 이번 진단에서 가장 시급한 항목입니다.'
+  },
+  satisfy: {
+    good:'현재 계약에 만족하고 계십니다.',
+    warn:'만족도가 중간입니다. 어느 항목이 애매한지 특정되면 부분 조정만으로 해결되는 경우가 많습니다.',
+    bad:'현재 계약에 아쉬움이 있으신 상태입니다. 해지보다 조정으로 풀리는지부터 확인하는 순서를 권합니다.'
+  }
+};
+
+/* ================================================================ */
+const $ = id => document.getElementById(id);
+let step = 0;
+const answers = new Array(QUESTIONS.length).fill(null);
+
+/* 헤더 담당자 정보 */
+$('agentName').textContent = CONFIG.agentName;
+$('agentTel').textContent = CONFIG.agentPhone;
+$('agentTel').href = 'tel:' + CONFIG.agentPhone.replace(/-/g,'');
+
+/* 진행 표시 */
+(function buildTicks(){
+  $('ticks').innerHTML = QUESTIONS.map((q,i)=>
+    `<div class="tick" data-i="${i}"><div class="bar"></div><span class="num">0${i+1}</span></div>`
+  ).join('');
+})();
+
+function paintTicks(){
+  document.querySelectorAll('.tick').forEach((t,i)=>{
+    t.classList.toggle('done', answers[i] !== null);
+    t.classList.toggle('now', i === step && !document.getElementById('scrResult').classList.contains('on'));
+  });
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $(id).classList.add('on');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderQ(){
+  const q = QUESTIONS[step];
+  $('qMeta').textContent = `질문 0${step+1} / 06 · ${q.name}`;
+  $('qText').textContent = q.text;
+  $('qOpts').innerHTML = '';
+  q.opts.forEach((o, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt' + (answers[step] === idx ? ' picked' : '');
+    b.innerHTML = `<span class="dot"></span><span>${o.label}</span>`;
+    b.onclick = () => pick(idx);
+    $('qOpts').appendChild(b);
+  });
+  $('btnBack').hidden = (step === 0);
+  paintTicks();
+}
+
+function pick(idx){
+  answers[step] = idx;
+  paintTicks();
+  document.querySelectorAll('.opt').forEach((el,i)=>el.classList.toggle('picked', i===idx));
+  setTimeout(()=>{
+    if (step < QUESTIONS.length - 1){ step++; renderQ(); }
+    else finish();
+  }, 220);
+}
+
+$('btnBack').onclick = () => { if (step > 0){ step--; renderQ(); } };
+
+/* ---------- 채점 ---------- */
+function grade(v, max){
+  const r = v / max;
+  if (r >= 0.8) return 'good';
+  if (r >= 0.4) return 'warn';
+  return 'bad';
+}
+
+function finish(){
+  let total = 0;
+  const rows = [];
+
+  QUESTIONS.forEach((q, i) => {
+    const opt = q.opts[answers[i]];
+    const max = Math.max(...q.opts.map(o => o.v));
+    let v = opt.v, g;
+
+    if (q.key === 'family'){
+      // 가족력 × 중대질병 보장 조합으로 판정
+      const hasCritical = QUESTIONS[1].opts[answers[1]].v >= 24;
+      const hasFamilyHx = answers[i] === 0;
+      if (!hasFamilyHx)            { v = 8;  g = 'good'; }
+      else if (hasCritical)        { v = 10; g = 'warn'; }
+      else                         { v = 0;  g = 'bad';  }
+    } else {
+      g = grade(v, max);
+    }
+
+    total += v;
+    rows.push({ name:q.name, status:g, cmt:COMMENTS[q.key][g] });
+  });
+
+  const score = Math.max(0, Math.min(100, Math.round(total)));
+
+  let label, color, note;
+  if (score >= 85){
+    label='양호'; color='var(--signal)';
+    note='기본 보장 구조는 잘 잡혀 있습니다. 지금은 새로 가입하기보다 보장 한도와 중복 여부를 다듬는 단계입니다.';
+  } else if (score >= 70){
+    label='보통'; color='var(--signal)';
+    note='큰 공백은 없지만 한두 항목이 비어 있습니다. 아래 점검표에서 주의·미흡으로 표시된 항목부터 보시면 됩니다.';
+  } else if (score >= 50){
+    label='점검 필요'; color='var(--caution)';
+    note='보장 공백이 확인됩니다. 전체를 갈아엎기보다 우선순위가 높은 항목 한두 개를 먼저 채우는 방식을 권합니다.';
+  } else {
+    label='보장 공백'; color='var(--alert)';
+    note='핵심 보장이 비어 있는 상태입니다. 의료비와 진단금 중 어느 쪽이 더 급한지부터 정리해야 합니다.';
+  }
+
+  $('gradeChip').textContent = label;
+  $('gradeChip').style.color = color;
+  $('scoreNote').textContent = note;
+
+  const map = { good:['st-good','양호'], warn:['st-warn','주의'], bad:['st-bad','미흡'] };
+  $('chart').innerHTML = rows.map((r, i) => `
+    <div class="row" style="animation-delay:${0.35 + i*0.07}s">
+      <span class="status ${map[r.status][0]}">${map[r.status][1]}</span>
+      <div class="body">
+        <div class="name">${r.name}</div>
+        <div class="cmt">${r.cmt}</div>
+      </div>
+    </div>`).join('');
+
+  show('scrResult');
+  paintTicks();
+  countUp(score);
+}
+
+function countUp(target){
+  const el = $('scoreNum');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    el.textContent = target; return;
+  }
+  let cur = 0;
+  const t0 = performance.now(), dur = 900;
+  (function tick(now){
+    const p = Math.min(1, (now - t0) / dur);
+    cur = Math.round(target * (1 - Math.pow(1 - p, 3)));
+    el.textContent = cur;
+    if (p < 1) requestAnimationFrame(tick);
+  })(performance.now());
+}
+
+/* ---------- 폼 ---------- */
+$('btnTerms').onclick = () => $('terms').classList.toggle('open');
+
+const inName = $('inName'), inPhone = $('inPhone'), inAgree = $('inAgree');
+
+inPhone.addEventListener('input', e => {
+  const d = e.target.value.replace(/\D/g,'').slice(0,11);
+  e.target.value = d.length < 4 ? d
+    : d.length < 8 ? `${d.slice(0,3)}-${d.slice(3)}`
+    : `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`;
+  validate();
+});
+
+function validate(){
+  const ok = inName.value.trim().length >= 2
+    && inPhone.value.replace(/\D/g,'').length >= 10
+    && inAgree.checked;
+  $('btnSubmit').disabled = !ok;
+}
+[inName, inAgree].forEach(el => el.addEventListener('input', validate));
+
+$('btnSubmit').onclick = async () => {
+  const msg = $('formMsg');
+  const payload = {
+    name: inName.value.trim(),
+    phone: inPhone.value.trim(),
+    score: $('scoreNum').textContent,
+    answers: QUESTIONS.map((q,i) => `${q.name}: ${q.opts[answers[i]].label}`).join(' / '),
+    at: new Date().toLocaleString('ko-KR')
+  };
+
+  if (!CONFIG.formEndpoint){
+    msg.className = 'msg err';
+    msg.textContent = '전송 주소가 아직 연결되지 않았습니다. 카카오톡 문의를 이용해주세요.';
+    console.log('[제출 데이터 미리보기]', payload);
+    return;
+  }
+
+  $('btnSubmit').disabled = true;
+  $('btnSubmit').textContent = '전송 중...';
+  try {
+    await fetch(CONFIG.formEndpoint, {
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload)
+    });
+    msg.className = 'msg ok';
+    msg.textContent = '접수되었습니다. 담당 설계사가 순차적으로 연락드립니다.';
+    $('btnSubmit').textContent = '접수 완료';
+  } catch (err){
+    msg.className = 'msg err';
+    msg.textContent = '전송에 실패했습니다. 카카오톡 문의를 이용해주세요.';
+    $('btnSubmit').disabled = false;
+    $('btnSubmit').textContent = '상세 결과 받기';
+  }
+};
+
+$('btnKakao').onclick = () => {
+  if (CONFIG.kakaoChatUrl) window.open(CONFIG.kakaoChatUrl, '_blank', 'noopener');
+  else {
+    $('formMsg').className = 'msg err';
+    $('formMsg').textContent = '카카오톡 채널 주소가 아직 등록되지 않았습니다.';
+  }
+};
+
+$('btnRestart').onclick = () => {
+  step = 0;
+  answers.fill(null);
+  inName.value = ''; inPhone.value = ''; inAgree.checked = false;
+  $('formMsg').textContent = '';
+  $('btnSubmit').disabled = true;
+  $('btnSubmit').textContent = '상세 결과 받기';
+  renderQ();
+  show('scrQuiz');
+};
+
+renderQ();
+</script>
+</body>
+</html>
